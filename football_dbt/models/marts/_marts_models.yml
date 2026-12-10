@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: fact_valuation
+    description: One row per player valuation, with the club at that date and a club_source reliability label.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - player_id
+              - valuation_date
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_player_valuations')
+    columns:
+      - name: player_id
+        data_tests:
+          - not_null
+      - name: valuation_date
+        data_tests:
+          - not_null
+      - name: club_source
+        description: How the club of the row was found (see the model header).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['transfers', 'first_from_club', 'name_mapped', 'name_only']
+      - name: club_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['club', 'without_club', 'retired', 'unknown']
+      - name: in_scope
+        description: TRUE or FALSE when the league of the club in that season is known, NULL otherwise.

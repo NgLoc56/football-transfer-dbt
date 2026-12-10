@@ -1,0 +1,76 @@
+# Describes the staging models and the tests dbt runs on them (dbt test / dbt build).
+# Tests with arguments need dbt Core 1.10.6 or newer (the "arguments:" key).
+version: 2
+
+models:
+  - name: stg_transfers
+    description: One row per transfer, with typed columns.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - player_id
+              - transfer_date
+              - from_club_id
+              - to_club_id
+    columns:
+      - name: player_id
+        description: Transfermarkt player id.
+        data_tests:
+          - not_null
+      - name: transfer_date
+        description: Date of the transfer.
+        data_tests:
+          - not_null
+      - name: to_club_id
+        description: Club the player joined (515 = Without Club, 123 = Retired, 75 = Unknown).
+        data_tests:
+          - not_null
+
+  - name: stg_player_valuations
+    description: One row per player and valuation date.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - player_id
+              - valuation_date
+    columns:
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: valuation_date
+        data_tests:
+          - not_null
+      - name: market_value_eur
+        description: Market value in euro at that date.
+
+  - name: stg_players
+    description: One row per player, with the current club.
+    columns:
+      - name: player_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_clubs
+    description: One row per club that appears in clubs.csv.
+    columns:
+      - name: club_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_games
+    description: One row per game, with the competition and season.
+    columns:
+      - name: game_id
+        data_tests:
+          - unique
+          - not_null
+      - name: season
+        description: Start year of the season (2024 means 2024/25).

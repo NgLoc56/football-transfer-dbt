@@ -1,0 +1,18 @@
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Big source CSV files in the repo root (the CSV files in football_dbt/seeds are kept)
+/*.csv
+/*.csv.gz
+
+# dbt build output, installed packages and logs
+football_dbt/target/
+football_dbt/dbt_packages/
+football_dbt/logs/
+logs/
+
+# secrets (the real profiles.yml lives in C:\Users\<name>\.dbt, outside the repo)
+profiles.yml
+.env

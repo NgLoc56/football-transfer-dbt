@@ -1,0 +1,30 @@
+# Seeds are small CSV files that dbt loads as tables (dbt seed / dbt build).
+version: 2
+
+seeds:
+  - name: club_name_alias
+    description: Club names checked by hand that point to one club id. Used by int_club_name_dict.
+    config:
+      column_types:
+        name: text
+        club_id: integer
+        note: text
+    columns:
+      - name: name
+        data_tests:
+          - unique
+          - not_null
+      - name: club_id
+        data_tests:
+          - not_null
+
+  - name: scope_competition
+    description: Leagues that are in scope for the analysis (default Big 5). Change this file to change the scope.
+    config:
+      column_types:
+        competition_id: text
+    columns:
+      - name: competition_id
+        data_tests:
+          - unique
+          - not_null

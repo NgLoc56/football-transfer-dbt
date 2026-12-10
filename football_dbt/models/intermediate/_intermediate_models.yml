@@ -1,0 +1,75 @@
+# Tests for the intermediate models (they are not meant to be read directly by dashboards).
+version: 2
+
+models:
+  - name: int_club_name_dict
+    description: Club name -> club_id dictionary. One row per name.
+    columns:
+      - name: name
+        data_tests:
+          - unique
+          - not_null
+      - name: club_id
+        data_tests:
+          - not_null
+      - name: src
+        description: Where the pair comes from (alias, clubs or transfers).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['alias', 'clubs', 'transfers']
+
+  - name: int_club_season_league
+    description: League of each club in each season, from games.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - club_id
+              - season
+    columns:
+      - name: club_id
+        data_tests:
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: competition_id
+        data_tests:
+          - not_null
+      - name: n_competitions
+        description: How many league competitions the club played in that season (expected 1).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1]
+                quote: false
+
+  - name: int_player_club_period
+    description: Spells of a player at a club, built from transfers (valid_from inclusive, valid_to exclusive).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - player_id
+              - valid_from
+    columns:
+      - name: player_id
+        data_tests:
+          - not_null
+      - name: valid_from
+        data_tests:
+          - not_null
+      - name: valid_to
+        data_tests:
+          - not_null
+      - name: club_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['club', 'without_club', 'retired', 'unknown']
+      - name: period_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['transfers', 'first_from_club']

@@ -1,0 +1,21 @@
+# Declares the raw tables that were loaded from the CSV files (schema raw, all columns TEXT).
+# Models read them with {{ source('raw', '<table>') }} so dbt knows where the data comes from.
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: CSV files from the transfermarkt-datasets repo, loaded as they are.
+    tables:
+      - name: appearances
+      - name: club_games
+      - name: clubs
+      - name: competitions
+      - name: countries
+      - name: game_events
+      - name: game_lineups
+      - name: games
+      - name: national_teams
+      - name: player_valuations
+      - name: players
+      - name: transfers
