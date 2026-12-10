@@ -34,3 +34,83 @@ models:
                 values: ['club', 'without_club', 'retired', 'unknown']
       - name: in_scope
         description: TRUE or FALSE when the league of the club in that season is known, NULL otherwise.
+
+  - name: dim_club
+    description: One row per club id seen anywhere in the data, including reserve and youth teams.
+    columns:
+      - name: club_id
+        data_tests:
+          - unique
+          - not_null
+      - name: club_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['club', 'without_club', 'retired', 'unknown']
+      - name: is_likely_youth_or_reserve
+        description: Guess from the club name, not a field of the source data.
+
+  - name: dim_player
+    description: One row per player, with current information and a few summaries of valuations and transfers.
+    columns:
+      - name: player_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_transfer
+    description: One row per transfer, with club kinds, leagues in that season and scope flags for both clubs.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_transfers')
+    columns:
+      - name: transfer_key
+        data_tests:
+          - unique
+          - not_null
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_id
+              config:
+                severity: warn
+      - name: from_club_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_club')
+                field: club_id
+      - name: to_club_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_club')
+                field: club_id
+      - name: transfer_fee
+        description: Fee in euro. NULL if the source has no value, 0 can mean free, loan or undisclosed.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: fee_class
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['positive', 'zero', 'missing']
+      - name: touches_scope
+        description: TRUE if at least one of the two clubs is in scope, even if the other side is unknown.
+        data_tests:
+          - not_null
+      - name: scope_direction
+        description: internal, into, out_of (relative to the scope) or outside_or_unknown.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['internal', 'into', 'out_of', 'outside_or_unknown']

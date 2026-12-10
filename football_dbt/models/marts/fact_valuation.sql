@@ -20,8 +20,7 @@ with joined as (
         v.valuation_date,
         v.market_value_eur,
         v.club_name as club_name_label,
-        cast(extract(year from v.valuation_date) as int)
-            - case when extract(month from v.valuation_date) < 7 then 1 else 0 end as season,
+        {{ football_season('v.valuation_date') }} as season,
         p.club_id as period_club_id,
         p.club_kind as period_kind,
         p.period_source,
